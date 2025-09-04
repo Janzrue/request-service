@@ -24,7 +24,7 @@ public class ApplicationUseCaseTest {
     void setUp() {
         applicationRepository = Mockito.mock(ApplicationRepository.class);
         loantypeRepository = Mockito.mock(LoantypeRepository.class);
-        applicationUseCase = new ApplicationUseCase(applicationRepository, loantypeRepository);
+        applicationUseCase = new ApplicationUseCase(applicationRepository, loantypeRepository, null);
     }
 
     @Test
@@ -34,19 +34,19 @@ public class ApplicationUseCaseTest {
                 .termInMonths(12)
                 .userEmail("test@mail.com")
                 .idLoanType(1L)
-                .idStatus(1L)
                 .build();
 
-        LoanType tipoPrestamo = LoanType.builder()
+        LoanType loanType = LoanType.builder()
                 .id(1L)
                 .minAmount(1000)
                 .maxAmount(10000)
                 .build();
 
-        when(loantypeRepository.findLoanTypeById(1L)).thenReturn(Mono.just(tipoPrestamo));
-        when(applicationRepository.saveApplication(any(Application.class))).thenAnswer(invocation -> Mono.just(invocation.getArgument(0)));
+        when(loantypeRepository.findLoanTypeById(1L)).thenReturn(Mono.just(loanType));
+        when(applicationRepository.saveApplication(any(Application.class)))
+                .thenAnswer(invocation -> Mono.just(invocation.getArgument(0)));
 
-        StepVerifier.create(applicationUseCase.saveApplication(application))
+        StepVerifier.create(applicationUseCase.saveApplication(application, "token-fake"))
                 .expectNextMatches(s -> s.getIdStatus() != null)
                 .verifyComplete();
     }
@@ -62,7 +62,7 @@ public class ApplicationUseCaseTest {
 
         when(loantypeRepository.findLoanTypeById(99L)).thenReturn(Mono.empty());
 
-        StepVerifier.create(applicationUseCase.saveApplication(application))
+        StepVerifier.create(applicationUseCase.saveApplication(application, "token-fake"))
                 .expectErrorMatches(throwable -> throwable instanceof DomainExceptions.LoanTypeDoesNotExist)
                 .verify();
     }

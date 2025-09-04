@@ -20,6 +20,8 @@ public class LoanTypeHandler {
 
     private static final Logger log = LoggerFactory.getLogger(LoanTypeHandler.class);
 
+    public static final String RUTA_TIPO_PRESTAMO = "/api/v1/loanTypes";
+
     private  final LoantypeUseCase loantypeUseCase;
 
     public Mono<ServerResponse> listenSaveLoanType(ServerRequest request) {

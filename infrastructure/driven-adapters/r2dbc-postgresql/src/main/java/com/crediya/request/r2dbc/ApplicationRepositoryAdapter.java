@@ -2,6 +2,7 @@ package com.crediya.request.r2dbc;
 
 import com.crediya.request.model.application.Application;
 import com.crediya.request.model.application.gateways.ApplicationRepository;
+import com.crediya.request.model.constants.ApplicationConstants;
 import com.crediya.request.r2dbc.entity.ApplicationEntity;
 import com.crediya.request.r2dbc.helper.ReactiveAdapterOperations;
 import com.crediya.request.r2dbc.mapper.ApplicationR2dbcMapper;
@@ -11,6 +12,8 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import java.util.List;
 
 @Repository
 public class ApplicationRepositoryAdapter
@@ -33,39 +36,47 @@ public class ApplicationRepositoryAdapter
 
     @Override
     public Mono<Application> saveApplication(Application application) {
-        log.debug("Saving application: {}", application);
+        log.debug(ApplicationConstants.LOG_SAVE_APPLICATION, application);
         return Mono.defer(() -> applicationReactiveRepository
                 .save(applicationMapper.toEntity(application))  // Dominio -> Entidad
                 .map(applicationMapper::toModel))               // Entidad -> Dominio
                 .as(transactionalOperator::transactional)       // Aplica transacción reactiva
-                .doOnNext(s -> log.info("Saved application with Id: {}", s.getId()));
+                .doOnNext(s -> log.info(ApplicationConstants.LOG_APPLICATION_SAVE, s.getId()));
     }
 
     @Override
     public Flux<Application> findAllApplications() {
-        log.debug("Finding all applications");
+        log.debug(ApplicationConstants.LOG_LIST_ALL);
         return applicationReactiveRepository.findAll()
                 .map(applicationMapper::toModel)
-                .doOnNext(s -> log.info("Found applications: {}", s.getId()));
+                .doOnNext(s -> log.info(ApplicationConstants.LOG_APPLICATION_LIST, s.getId()));
     }
 
     @Override
     public Mono<Application> findApplicationById(Long id) {
-        log.debug("Finding application by Id: {}", id);
+        log.debug(ApplicationConstants.LOG_FOUND_BY_ID, id);
         return applicationReactiveRepository.findById(id)
                 .map(applicationMapper::toModel)
-                .doOnNext(s -> log.info("Found application: {}", s))
+                .doOnNext(s -> log.info(ApplicationConstants.LOG_APPLICATION_ENCONTRADA, s))
                 .switchIfEmpty(Mono.defer(() -> {
-                    log.warn("No application found with Id: {}", id);
+                    log.warn(ApplicationConstants.LOG_APPLICATION_NO_ENCONTRADA, id);
                     return Mono.empty();
                 }));
     }
 
     @Override
     public Mono<Void> deleteApplicationById(Long id) {
-        log.debug("Deleting application by Id: {}", id);
+        log.debug(ApplicationConstants.LOG_ELIMINANDO_POR_ID, id);
         return applicationReactiveRepository.deleteById(id)
                 .as(transactionalOperator::transactional)
-                .doOnSuccess(v -> log.info("Deleted application with Id: {}", id));
+                .doOnSuccess(v -> log.info(ApplicationConstants.LOG_APPLICATION_ELIMINADA, id));
+    }
+
+    @Override
+    public Flux<Application> findApplicationByStates(List<Long> status) {
+        log.debug(ApplicationConstants.LOG_LISTANDO_POR_ESTADOS, status);
+        return applicationReactiveRepository.findByIdStatusIn(status)
+                .map(applicationMapper::toModel)
+                .doOnNext(s -> log.info(ApplicationConstants.LOG_APPLICATION_PARA_REVISION, s.getId()));
     }
 }

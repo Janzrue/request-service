@@ -4,10 +4,13 @@ import com.crediya.request.model.application.Application;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.util.List;
+
 public interface ApplicationRepository {
 
     Mono<Application> saveApplication(Application application);
     Flux<Application> findAllApplications();
     Mono<Application> findApplicationById(Long id);
     Mono<Void> deleteApplicationById(Long id);
+    Flux<Application> findApplicationByStates(List<Long> status);
 }

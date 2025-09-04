@@ -59,7 +59,7 @@ public class LoanTypeUseCaseTest {
         StepVerifier.create(useCase.saveLoanType(tipo))
                 .expectErrorMatches(throwable ->
                         throwable instanceof DomainExceptions.RequiredInformation &&
-                                throwable.getMessage().equals("There is already a type of loan with that name"))
+                                throwable.getMessage().equals("Ya existe un type de préstamo con ese nombre"))
                 .verify();
 
         verify(repository, times(1)).existsByNameIgnoreCase("Personal");
@@ -100,7 +100,7 @@ public class LoanTypeUseCaseTest {
         StepVerifier.create(useCase.findLoanTypeById(99L))
                 .expectErrorMatches(throwable ->
                         throwable instanceof DomainExceptions.LoanTypeDoesNotExist &&
-                                throwable.getMessage().equals("Loan type not found"))
+                                throwable.getMessage().equals("Tipo de préstamo no encontrado"))
                 .verify();
 
         verify(repository, times(1)).findLoanTypeById(99L);

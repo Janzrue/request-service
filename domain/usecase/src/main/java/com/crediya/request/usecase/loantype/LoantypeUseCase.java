@@ -1,5 +1,6 @@
 package com.crediya.request.usecase.loantype;
 
+import com.crediya.request.model.constants.ApplicationConstants;
 import com.crediya.request.model.loantype.LoanType;
 import com.crediya.request.model.loantype.gateways.LoantypeRepository;
 import com.crediya.request.usecase.exceptions.DomainExceptions;
@@ -17,7 +18,8 @@ public class LoantypeUseCase {
         return loantypeRepository.existsByNameIgnoreCase(loanType.getName())
                 .flatMap(exists -> {
                     if (Boolean.TRUE.equals(exists)) {
-                        return Mono.error(new DomainExceptions.RequiredInformation("There is already a type of loan with that name"));
+                        return Mono.error(new DomainExceptions.RequiredInformation(
+                                ApplicationConstants.NAME_ALREADY_EXISTS));
                     }
                     return loantypeRepository.saveLoanType(loanType);
                 });
@@ -31,23 +33,24 @@ public class LoantypeUseCase {
     // Obtener por ID
     public Mono<LoanType> findLoanTypeById(Long id) {
         return loantypeRepository.findLoanTypeById(id)
-                .switchIfEmpty(Mono.error(new DomainExceptions.LoanTypeDoesNotExist("Loan type not found")));
+                .switchIfEmpty(Mono.error(new DomainExceptions.LoanTypeDoesNotExist(
+                        ApplicationConstants.LOAN_TYPE_NOT_FOUND)));
     }
 
     // Validaciones de negocio
     private void validate(LoanType loanType) {
         if (loanType.getName() == null || loanType.getName().isBlank()) {
-            throw new DomainExceptions.RequiredInformation("The name is mandatory");
+            throw new DomainExceptions.RequiredInformation(ApplicationConstants.NAME_REQUIRED);
         }
 
         if (loanType.getMinAmount() < 0) {
-            throw new DomainExceptions.AmountOutOfRange("The minimum amount cannot be negative");
+            throw new DomainExceptions.AmountOutOfRange(ApplicationConstants.MIN_AMOUNT_NEGATIVE);
         }
         if (loanType.getMaxAmount() < loanType.getMinAmount()) {
-            throw new DomainExceptions.AmountOutOfRange("The maximum amount must be >= minimum amount");
+            throw new DomainExceptions.AmountOutOfRange(ApplicationConstants.MAX_AMOUNT_INVALID);
         }
         if (loanType.getInterestRate() <= 0) {
-            throw new DomainExceptions.RequiredInformation("The interest rate must be > 0");
+            throw new DomainExceptions.RequiredInformation(ApplicationConstants.INTEREST_REQUIRED);
         }
         if (loanType.getAutoValidation() == null) {
             loanType.setAutoValidation(Boolean.FALSE);

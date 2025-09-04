@@ -28,6 +28,8 @@ public class StatusHandler {
 
     private  final StatusUseCase statusUseCase;
 
+    public static final String RUTA_ESTADO = "/api/v1/status";
+
 
     public Mono<ServerResponse> listenSaveStatus(ServerRequest request) {
         return request.bodyToMono(Status.class)

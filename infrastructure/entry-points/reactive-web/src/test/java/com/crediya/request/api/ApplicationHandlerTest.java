@@ -1,6 +1,8 @@
 package com.crediya.request.api;
 
 import com.crediya.request.model.application.Application;
+import com.crediya.request.model.loantype.gateways.LoantypeRepository;
+import com.crediya.request.model.user.gateways.UserRepository;
 import com.crediya.request.usecase.application.ApplicationUseCase;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,13 +18,15 @@ import static org.mockito.Mockito.*;
 public class ApplicationHandlerTest {
 
     private ApplicationUseCase useCase;
+    private UserRepository userRepository;
+    private LoantypeRepository loantypeRepository;
     private ApplicationHandler handler;
     private WebTestClient client;
 
     @BeforeEach
     void setup() {
         useCase = Mockito.mock(ApplicationUseCase.class);
-        handler = new ApplicationHandler(useCase);
+        handler = new ApplicationHandler(useCase, userRepository, loantypeRepository);
         client = WebTestClient.bindToRouterFunction(new ApplicationRouterRest().applicationRoutes(handler)).build();
     }
 
@@ -31,7 +35,7 @@ public class ApplicationHandlerTest {
         Application solicitud = new Application();
         solicitud.setAmount(1000);
 
-        when(useCase.saveApplication(any())).thenReturn(Mono.just(solicitud));
+        //when(useCase.saveApplication(any())).thenReturn(Mono.just(solicitud));
 
         client.post()
                 .uri("/api/v1/applications")

@@ -16,8 +16,8 @@ public class StatusRouterRest {
 
     @Bean
     public RouterFunction<ServerResponse> statusRoutes(StatusHandler statusHandler) {
-        return route(POST(BASE_PATH), statusHandler::listenSaveStatus)
-                .andRoute(GET(BASE_PATH), statusHandler::listenFindAllStatuses);
+        return route(POST(StatusHandler.RUTA_ESTADO), statusHandler::listenSaveStatus)
+                .andRoute(GET(StatusHandler.RUTA_ESTADO), statusHandler::listenFindAllStatuses  );
     }
 
 }
