@@ -29,7 +29,7 @@ public class ApplicationRouterRest {
     @RouterOperations({
             // CREATE
             @RouterOperation(
-                    path = ApplicationConstants.RUTA_SOLICITUD,
+                    path = ApplicationConstants.APPLICATION_PATH,
                     produces = {MediaType.APPLICATION_JSON_VALUE},
                     method = RequestMethod.POST,
                     beanClass = ApplicationHandler.class,
@@ -39,7 +39,19 @@ public class ApplicationRouterRest {
                             summary = "Crear nueva solicitud",
                             requestBody = @RequestBody(
                                     required = true,
-                                    content = @Content(schema = @Schema(implementation = Application.class))
+                                    content = @Content(
+                                            schema = @Schema(implementation = Application.class),
+                                            examples = @io.swagger.v3.oas.annotations.media.ExampleObject(
+                                                    value = "{\n" +
+                                                            "  \"id\": 123,\n" +
+                                                            "  \"amount\": 5000,\n" +
+                                                            "  \"termInMonths\": 12,\n" +
+                                                            "  \"userEmail\": \"usuario@correo.com\",\n" +
+                                                            "  \"idUser\": 45,\n" +
+                                                            "  \"idLoanType\": 2,\n" +
+                                                            "  \"idStatus\": 1\n" +
+                                                            "}"
+                                            ))
                             ),
                             responses = {
                                     @ApiResponse(responseCode = "201", description = "Application creada exitosamente")
@@ -48,7 +60,7 @@ public class ApplicationRouterRest {
             ),
             // LIST
             @RouterOperation(
-                    path = ApplicationConstants.RUTA_SOLICITUD,
+                    path = ApplicationConstants.APPLICATION_PATH,
                     produces = {MediaType.APPLICATION_JSON_VALUE},
                     method = RequestMethod.GET,
                     beanClass = ApplicationHandler.class,
@@ -64,7 +76,7 @@ public class ApplicationRouterRest {
             ),
             // GET BY ID
             @RouterOperation(
-                    path = ApplicationConstants.RUTA_SOLICITUD + "/{id}",
+                    path = ApplicationConstants.APPLICATION_PATH + "/{id}",
                     produces = {MediaType.APPLICATION_JSON_VALUE},
                     method = RequestMethod.GET,
                     beanClass = ApplicationHandler.class,
@@ -80,7 +92,7 @@ public class ApplicationRouterRest {
             ),
             // UPDATE
             @RouterOperation(
-                    path =ApplicationConstants.RUTA_SOLICITUD,
+                    path =ApplicationConstants.APPLICATION_PATH,
                     produces = {MediaType.APPLICATION_JSON_VALUE},
                     method = RequestMethod.PUT,
                     beanClass = ApplicationHandler.class,
@@ -96,7 +108,7 @@ public class ApplicationRouterRest {
             ),
             // DELETE
             @RouterOperation(
-                    path = ApplicationConstants.RUTA_SOLICITUD + "/{id}",
+                    path = ApplicationConstants.APPLICATION_PATH + "/{id}",
                     produces = {MediaType.APPLICATION_JSON_VALUE},
                     method = RequestMethod.DELETE,
                     beanClass = ApplicationHandler.class,
@@ -112,7 +124,7 @@ public class ApplicationRouterRest {
             ),
             // REVIEW
             @RouterOperation(
-                    path = ApplicationConstants.RUTA_SOLICITUD_REVISION,
+                    path = ApplicationConstants.REVIEW_APPLICATION_PATH,
                     produces = {MediaType.APPLICATION_JSON_VALUE},
                     method = RequestMethod.GET,
                     beanClass = ApplicationHandler.class,
@@ -128,11 +140,11 @@ public class ApplicationRouterRest {
             )
     })
     public RouterFunction<ServerResponse>applicationRoutes(ApplicationHandler handler) {
-        return route(POST(ApplicationConstants.RUTA_SOLICITUD), handler::listenSaveApplication)
-                .andRoute(GET(ApplicationConstants.RUTA_SOLICITUD_REVISION), handler::listReviewApplication) // ✅ Aquí la nueva ruta
-                .andRoute(GET(ApplicationConstants.RUTA_SOLICITUD), handler::listenFindAllApplications)
-                .andRoute(GET(ApplicationConstants.RUTA_SOLICITUD + "/{id}"), handler::listenFindApplicationById)
-                .andRoute(PUT(ApplicationConstants.RUTA_SOLICITUD), handler::listenEditApplication)
-                .andRoute(DELETE(ApplicationConstants.RUTA_SOLICITUD + "/{id}"), handler::listenDeleteApplicationById);
+        return route(POST(ApplicationConstants.APPLICATION_PATH), handler::listenSaveApplication)
+                .andRoute(GET(ApplicationConstants.REVIEW_APPLICATION_PATH), handler::listReviewApplication) // ✅ Aquí la nueva ruta
+                .andRoute(GET(ApplicationConstants.APPLICATION_PATH), handler::listenFindAllApplications)
+                .andRoute(GET(ApplicationConstants.APPLICATION_PATH + "/{id}"), handler::listenFindApplicationById)
+                .andRoute(PUT(ApplicationConstants.APPLICATION_PATH), handler::listenEditApplication)
+                .andRoute(DELETE(ApplicationConstants.APPLICATION_PATH + "/{id}"), handler::listenDeleteApplicationById);
     }
 }

@@ -48,6 +48,12 @@ public class ApplicationUseCase {
                 .flatMap(user -> {
                     log.info(ApplicationConstants.LOG_USER_FOUND_OK + user);
 
+                    // Validación: el email del usuario debe coincidir con el user_email de la solicitud
+                    if (!application.getUserEmail().equals(user.getEmail())) {
+                        return Mono.error(new DomainExceptions.ValidationException(
+                                ApplicationConstants.MSG_EMAIL_NOT_EQUALS));
+                    }
+
                     return userClient.existsByEmail(application.getUserEmail(), token)
                             .flatMap(exists -> {
                                 log.info(ApplicationConstants.LOG_EMAIL_EXISTS + exists);

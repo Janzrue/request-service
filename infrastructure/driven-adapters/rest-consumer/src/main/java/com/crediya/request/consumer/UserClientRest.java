@@ -1,4 +1,4 @@
-package com.crediya.request.r2dbc.client;
+package com.crediya.request.consumer;
 
 import com.crediya.request.model.constants.ApplicationConstants;
 import com.crediya.request.model.user.User;

@@ -57,26 +57,26 @@ public class ApplicationRepositoryAdapter
         log.debug(ApplicationConstants.LOG_FOUND_BY_ID, id);
         return applicationReactiveRepository.findById(id)
                 .map(applicationMapper::toModel)
-                .doOnNext(s -> log.info(ApplicationConstants.LOG_APPLICATION_ENCONTRADA, s))
+                .doOnNext(s -> log.info(ApplicationConstants.LOG_APPLICATION_FOUND, s))
                 .switchIfEmpty(Mono.defer(() -> {
-                    log.warn(ApplicationConstants.LOG_APPLICATION_NO_ENCONTRADA, id);
+                    log.warn(ApplicationConstants.LOG_APPLICATION_NOT_FOUND, id);
                     return Mono.empty();
                 }));
     }
 
     @Override
     public Mono<Void> deleteApplicationById(Long id) {
-        log.debug(ApplicationConstants.LOG_ELIMINANDO_POR_ID, id);
+        log.debug(ApplicationConstants.LOG_DELETE_BY_ID, id);
         return applicationReactiveRepository.deleteById(id)
                 .as(transactionalOperator::transactional)
-                .doOnSuccess(v -> log.info(ApplicationConstants.LOG_APPLICATION_ELIMINADA, id));
+                .doOnSuccess(v -> log.info(ApplicationConstants.LOG_APPLICATION_DELETED, id));
     }
 
     @Override
     public Flux<Application> findApplicationByStates(List<Long> status) {
-        log.debug(ApplicationConstants.LOG_LISTANDO_POR_ESTADOS, status);
+        log.debug(ApplicationConstants.LOG_LISTING_BY_STATES, status);
         return applicationReactiveRepository.findByIdStatusIn(status)
                 .map(applicationMapper::toModel)
-                .doOnNext(s -> log.info(ApplicationConstants.LOG_APPLICATION_PARA_REVISION, s.getId()));
+                .doOnNext(s -> log.info(ApplicationConstants.LOG_APPLICATION_FOR_REVIEW, s.getId()));
     }
 }

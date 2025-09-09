@@ -20,9 +20,11 @@ management:
     health:
       probes:
         enabled: true
+  health:
+    circuitbreakers:
+      enabled: true
 cors:
   allowed-origins: "http://localhost:4200,http://localhost:8080"
-
 adapters:
   r2dbc:
     host: "localhost"
@@ -31,14 +33,37 @@ adapters:
     schema: "public"
     username: "postgres"
     password: "admin"
-
 springdoc:
   api-docs:
     enabled: true
-    path: /v3/api-docs
+    path: "/v3/api-docs"
   swagger-ui:
     enabled: true
-    path: /swagger-ui.html
-
+    path: "/swagger-ui.html"
 jwt:
-  secret: "${JWT_SECRET:ChangeThisSecretKeyToASecureLongRandomValue!@PrAgma2025}"
+  secret: "${JWT_SECRET:a8eb76bd1e42bc965a6f55ab2b984a67ea3147d59f690b4ef27bcfa13aa6481e22dd8e78}"
+adapter:
+  restconsumer:
+    timeout: 5000
+    url: "http://localhost:8080"
+resilience4j:
+  circuitbreaker:
+    instances:
+      testGet:
+        registerHealthIndicator: true
+        failureRateThreshold: 50
+        slowCallRateThreshold: 50
+        slowCallDurationThreshold: "2s"
+        permittedNumberOfCallsInHalfOpenState: 3
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 10
+        waitDurationInOpenState: "10s"
+      testPost:
+        registerHealthIndicator: true
+        failureRateThreshold: 50
+        slowCallRateThreshold: 50
+        slowCallDurationThreshold: "2s"
+        permittedNumberOfCallsInHalfOpenState: 3
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 10
+        waitDurationInOpenState: "10s"

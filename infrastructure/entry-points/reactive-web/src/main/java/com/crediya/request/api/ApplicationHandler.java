@@ -41,7 +41,7 @@ public class ApplicationHandler {
 
 
     public Mono<ServerResponse>listenSaveApplication(ServerRequest request){
-        log.info(ApplicationConstants.LOG_APPLICATION_RECIBIDA_CREAR);
+        log.info(ApplicationConstants.LOG_APPLICATION_RECEIVED_CREATE);
 
         String authHeader = request.headers().firstHeader("Authorization");
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
@@ -51,7 +51,7 @@ public class ApplicationHandler {
         String token = authHeader.substring(7);
 
         return request.bodyToMono(Application.class)
-                .doOnNext(s -> log.debug(ApplicationConstants.LOG_CUERPO_RECIBIDO, s))
+                .doOnNext(s -> log.debug(ApplicationConstants.LOG_BODY_RECEIVED, s))
                 .flatMap(solicitud -> applicationUseCase.saveApplication(solicitud, token))
                 .flatMap(s -> ServerResponse.status(201)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -59,7 +59,7 @@ public class ApplicationHandler {
     }
 
     public Mono<ServerResponse> listenFindAllApplications(ServerRequest request) {
-        log.info(ApplicationConstants.LOG_LISTAR_SOLICITUDES);
+        log.info(ApplicationConstants.LOG_LIST_APPLICATIONS);
         Flux<Application> solicitudes = applicationUseCase.findAllApplications();
         return ServerResponse.ok()
                 .contentType(MediaType.APPLICATION_JSON)
@@ -72,11 +72,11 @@ public class ApplicationHandler {
         try {
             estado = StateCode.valueOf(estadoParam);
         } catch (IllegalArgumentException e) {
-            log.warn(ApplicationConstants.LOG_ESTADO_INVALIDO, estadoParam);
+            log.warn(ApplicationConstants.LOG_INVALID_STATUS, estadoParam);
             estado = StateCode.PENDIENTE_REVISION;
         }
 
-        log.info(ApplicationConstants.LOG_LISTING_APPLICATIONS_ESTADO, estado);
+        log.info(ApplicationConstants.LOG_LISTING_APPLICATIONS_STATUS, estado);
 
         String authHeader = request.headers().firstHeader("Authorization");
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
@@ -90,14 +90,14 @@ public class ApplicationHandler {
         try {
             claims = getClaimsFromToken(rawToken, jwtSecret);
         } catch (Exception e) {
-            log.warn(ApplicationConstants.MSG_TOKEN_INVALIDO + ": {}", e.getMessage());
-            return ServerResponse.status(401).bodyValue(ApplicationConstants.MSG_TOKEN_INVALIDO);
+            log.warn(ApplicationConstants.MSG_TOKEN_INVALID + ": {}", e.getMessage());
+            return ServerResponse.status(401).bodyValue(ApplicationConstants.MSG_TOKEN_INVALID);
         }
 
         List<String> roles = claims.get("roles", List.class);
         if (roles == null || (!roles.contains("ASESOR") && !roles.contains("ADMIN"))) {
             log.warn("Usuario sin permisos: roles={}", roles);
-            return ServerResponse.status(403).bodyValue(ApplicationConstants.MSG_SIN_PERMISOS);
+            return ServerResponse.status(403).bodyValue(ApplicationConstants.MSG_NO_PERMISSIONS);
         }
 
         return applicationUseCase.findApplicationsByStates(estado.getId())
@@ -111,12 +111,12 @@ public class ApplicationHandler {
                 .flatMap(list -> ServerResponse.ok()
                         .contentType(MediaType.APPLICATION_JSON)
                         .bodyValue(list))
-                .doOnError(e -> log.error(ApplicationConstants.LOG_ERROR_LISTANDO_APLICACIONES, e.getMessage()));
+                .doOnError(e -> log.error(ApplicationConstants.LOG_ERROR_LISTING_APPLICATIONS, e.getMessage()));
     }
 
     public Mono<ServerResponse> listenFindApplicationById(ServerRequest request) {
         Long id = Long.valueOf(request.pathVariable("id"));
-        log.info(ApplicationConstants.LOG_APPLICATION_OBTENER_ID, id);
+        log.info(ApplicationConstants.LOG_APPLICATION_GET_ID, id);
         return applicationUseCase.findApplicationById(id)
                 .flatMap(s -> ServerResponse.ok()
                         .contentType(MediaType.APPLICATION_JSON)
@@ -126,7 +126,7 @@ public class ApplicationHandler {
 
 
     public Mono<ServerResponse> listenEditApplication(ServerRequest request) {
-        log.info(ApplicationConstants.LOG_APPLICATION_EDITAR);
+        log.info(ApplicationConstants.LOG_APPLICATION_EDIT);
         return request.bodyToMono(Application.class)
                 .flatMap(applicationUseCase::editApplication)
                 .flatMap(s -> ServerResponse.ok()
@@ -137,7 +137,7 @@ public class ApplicationHandler {
 
     public Mono<ServerResponse> listenDeleteApplicationById(ServerRequest request) {
         Long id = Long.valueOf(request.pathVariable("id"));
-        log.info(ApplicationConstants.LOG_APPLICATION_ELIMINAR, id);
+        log.info(ApplicationConstants.LOG_APPLICATION_DELETE, id);
         return applicationUseCase.deleteApplicationById(id)
                 .then(ServerResponse.noContent().build());
     }

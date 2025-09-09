@@ -32,7 +32,7 @@ public abstract class DomainExceptions extends RuntimeException {
 
     public static class LoanTypeDoesNotExist extends DomainExceptions {
         public LoanTypeDoesNotExist(String msg) {
-            super(ApplicationConstants.TIPO_PRESTAMO_NO_EXISTE, msg);
+            super(ApplicationConstants.LOAN_TYPE_DOES_NOT_EXIST, msg);
         }
     }
 
@@ -44,7 +44,7 @@ public abstract class DomainExceptions extends RuntimeException {
 
     public static class AmountOutOfRange extends DomainExceptions {
         public AmountOutOfRange(String msg) {
-            super(ApplicationConstants.MONTO_FUERA_DE_RANGO, msg);
+            super(ApplicationConstants.AMOUNT_OUT_OF_RANGE, msg);
         }
     }
 
