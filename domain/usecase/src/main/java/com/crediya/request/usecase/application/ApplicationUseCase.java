@@ -15,8 +15,6 @@ import lombok.extern.java.Log;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
-import java.util.List;
-
 /**
  * Caso de uso para crear una nueva Solicitud de préstamo.
  * Contiene las reglas de negocio y validaciones.
@@ -31,7 +29,7 @@ public class ApplicationUseCase {
     private final LoantypeRepository loantypeRepository;
     private final UserRepository userClient;
 
-    public Mono<Application> saveApplication(Application application, String token) {
+    public Mono<Application> saveApplication(Application application, String token, String emailJwt) {
         log.info(ApplicationConstants.LOG_START_CREATION + application.getUserEmail());
 
         if (application.getAmount() == null || application.getTermInMonths() == null || application.getUserEmail() == null) {
@@ -48,8 +46,7 @@ public class ApplicationUseCase {
                 .flatMap(user -> {
                     log.info(ApplicationConstants.LOG_USER_FOUND_OK + user);
 
-                    // Validación: el email del usuario debe coincidir con el user_email de la solicitud
-                    if (!application.getUserEmail().equals(user.getEmail())) {
+                    if (!application.getUserEmail().equals(emailJwt)) {
                         return Mono.error(new DomainExceptions.ValidationException(
                                 ApplicationConstants.MSG_EMAIL_NOT_EQUALS));
                     }
@@ -103,17 +100,14 @@ public class ApplicationUseCase {
                 .flatMap(existing -> applicationRepository.saveApplication(application));
     }
 
-    public Flux<Application> findApplicationForReview() {
-        List<Long> statesReview = List.of(
-                StateCode.PENDIENTE_REVISION.getId(),
-                StateCode.RECHAZADA.getId(),
-                StateCode.REVISION_MANUAL.getId()
-        );
-        return applicationRepository.findApplicationByStates(statesReview);
+
+
+    public Flux<Application> findApplicationsByStatePaged(Long idStatus, long offset, int limit) {
+        return applicationRepository.findApplicationsByStatePaged(idStatus, offset, limit);
     }
 
-    public Flux<Application> findApplicationsByStates(Long idEstado) {
-        return applicationRepository.findApplicationByStates(List.of(idEstado));
+    public Mono<Long> countApplicationsByState(Long idStatus) {
+        return applicationRepository.countApplicationsByState(idStatus);
     }
 
     public Mono<Void> deleteApplicationById(Long id) {

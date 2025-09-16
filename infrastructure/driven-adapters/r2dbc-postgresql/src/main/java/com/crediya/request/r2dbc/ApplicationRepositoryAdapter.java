@@ -73,10 +73,14 @@ public class ApplicationRepositoryAdapter
     }
 
     @Override
-    public Flux<Application> findApplicationByStates(List<Long> status) {
-        log.debug(ApplicationConstants.LOG_LISTING_BY_STATES, status);
-        return applicationReactiveRepository.findByIdStatusIn(status)
+    public Flux<Application> findApplicationsByStatePaged(Long idStatus, long offset, int limit) {
+        return applicationReactiveRepository.findByIdStatusPaged(idStatus, offset, limit)
                 .map(applicationMapper::toModel)
                 .doOnNext(s -> log.info(ApplicationConstants.LOG_APPLICATION_FOR_REVIEW, s.getId()));
+    }
+
+    @Override
+    public Mono<Long> countApplicationsByState(Long idStatus) {
+        return applicationReactiveRepository.countByIdStatus(idStatus);
     }
 }

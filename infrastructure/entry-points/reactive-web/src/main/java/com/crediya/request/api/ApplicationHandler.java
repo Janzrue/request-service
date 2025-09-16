@@ -1,6 +1,7 @@
 package com.crediya.request.api;
 
 
+import com.crediya.request.api.dto.ApplicationDTO;
 import com.crediya.request.api.mapper.ApplicationMapper;
 import com.crediya.request.model.application.Application;
 import com.crediya.request.model.constants.ApplicationConstants;
@@ -50,9 +51,12 @@ public class ApplicationHandler {
         }
         String token = authHeader.substring(7);
 
+        Claims claims = getClaimsFromToken(token, jwtSecret);
+        String email = claims.get("email", String.class);
+
         return request.bodyToMono(Application.class)
                 .doOnNext(s -> log.debug(ApplicationConstants.LOG_BODY_RECEIVED, s))
-                .flatMap(solicitud -> applicationUseCase.saveApplication(solicitud, token))
+                .flatMap(solicitud -> applicationUseCase.saveApplication(solicitud, token, email))
                 .flatMap(s -> ServerResponse.status(201)
                         .contentType(MediaType.APPLICATION_JSON)
                         .bodyValue(s));
@@ -75,6 +79,9 @@ public class ApplicationHandler {
             log.warn(ApplicationConstants.LOG_INVALID_STATUS, estadoParam);
             estado = StateCode.PENDIENTE_REVISION;
         }
+
+        int page = request.queryParam("page").map(Integer::parseInt).orElse(0);
+        int size = request.queryParam("size").map(Integer::parseInt).orElse(10);
 
         log.info(ApplicationConstants.LOG_LISTING_APPLICATIONS_STATUS, estado);
 
@@ -100,18 +107,33 @@ public class ApplicationHandler {
             return ServerResponse.status(403).bodyValue(ApplicationConstants.MSG_NO_PERMISSIONS);
         }
 
-        return applicationUseCase.findApplicationsByStates(estado.getId())
-                .flatMap(app -> Mono.zip(
-                        Mono.just(app),
-                        userRepository.findUserById(app.getIdUser(), rawToken),
-                        loantypeRepository.findLoanTypeById(app.getIdLoanType())
-                ))
-                .map(tuple -> ApplicationMapper.toResponse(tuple.getT1(), tuple.getT2(), tuple.getT3()))
-                .collectList()
-                .flatMap(list -> ServerResponse.ok()
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .bodyValue(list))
-                .doOnError(e -> log.error(ApplicationConstants.LOG_ERROR_LISTING_APPLICATIONS, e.getMessage()));
+        long offset = (long) page * size;
+
+        Mono<List<ApplicationDTO>> dataMono = applicationUseCase
+            .findApplicationsByStatePaged(estado.getId(), offset, size)
+            .flatMap(app -> Mono.zip(
+                Mono.just(app),
+                userRepository.findUserById(app.getIdUser(), rawToken),
+                loantypeRepository.findLoanTypeById(app.getIdLoanType())
+            ))
+            .map(tuple -> ApplicationMapper.toResponse(tuple.getT1(), tuple.getT2(), tuple.getT3()))
+            .collectList();
+
+        Mono<Long> totalMono = applicationUseCase.countApplicationsByState(estado.getId());
+
+        return Mono.zip(dataMono, totalMono)
+            .flatMap(tuple -> {
+                var response = java.util.Map.of(
+                    "content", tuple.getT1(),
+                    "page", page,
+                    "size", size,
+                    "totalElements", tuple.getT2()
+                );
+                return ServerResponse.ok()
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .bodyValue(response);
+            })
+            .doOnError(e -> log.error(ApplicationConstants.LOG_ERROR_LISTING_APPLICATIONS, e.getMessage()));
     }
 
     public Mono<ServerResponse> listenFindApplicationById(ServerRequest request) {

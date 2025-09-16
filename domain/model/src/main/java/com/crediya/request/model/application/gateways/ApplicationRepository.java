@@ -12,5 +12,6 @@ public interface ApplicationRepository {
     Flux<Application> findAllApplications();
     Mono<Application> findApplicationById(Long id);
     Mono<Void> deleteApplicationById(Long id);
-    Flux<Application> findApplicationByStates(List<Long> status);
+    Flux<Application> findApplicationsByStatePaged(Long idStatus, long offset, int limit);
+    Mono<Long> countApplicationsByState(Long idStatus);
 }
