@@ -9,6 +9,7 @@ import org.mapstruct.Mapping;
 
 
 public class ApplicationMapper {
+
     public static ApplicationDTO toResponse(Application application, User user, LoanType loanType) {
 
         return ApplicationDTO.builder()
@@ -16,7 +17,7 @@ public class ApplicationMapper {
                 .amount(application.getAmount())
                 .termInMonths(application.getTermInMonths())
                 .userEmail(application.getUserEmail())
-                .userName(user.getName())
+                .userName(user.getName() + " " + user.getLastName())
                 .loanType(loanType.getName())
                 .interestRate(loanType.getInterestRate())
                 .stateApplication(StateCode.fromId(application.getIdStatus()).name())

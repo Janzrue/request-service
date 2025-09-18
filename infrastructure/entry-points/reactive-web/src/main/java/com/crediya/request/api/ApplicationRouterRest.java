@@ -137,6 +137,27 @@ public class ApplicationRouterRest {
                                     @ApiResponse(responseCode = "200", description = "Lista de solicitudes en revisión")
                             }
                     )
+            ),
+            @RouterOperation(
+                    path = ApplicationConstants.RUTA_SOLICITUD_DECISION,   // "/api/v1/solicitud"
+                    produces = {MediaType.APPLICATION_JSON_VALUE},
+                    method = RequestMethod.PUT,
+                    beanClass = ApplicationHandler.class,
+                    beanMethod = "listenDecide",
+                    operation = @Operation(
+                            operationId = "decideApplication",
+                            summary = "Aprobar o rechazar solicitud (rol ASESOR)",
+                            requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(
+                                    required = true,
+                                    content = @Content(schema = @Schema(implementation = com.crediya.request.api.dto.DecisionDTO.class))
+                            ),
+                            responses = {
+                                    @ApiResponse(responseCode = "200", description = "Decisión aplicada y evento encolado"),
+                                    @ApiResponse(responseCode = "401", description = "No autorizado"),
+                                    @ApiResponse(responseCode = "403", description = "Sin permisos"),
+                                    @ApiResponse(responseCode = "404", description = "No encontrado")
+                            }
+                    )
             )
     })
     public RouterFunction<ServerResponse>applicationRoutes(ApplicationHandler handler) {
@@ -145,6 +166,7 @@ public class ApplicationRouterRest {
                 .andRoute(GET(ApplicationConstants.APPLICATION_PATH), handler::listenFindAllApplications)
                 .andRoute(GET(ApplicationConstants.APPLICATION_PATH + "/{id}"), handler::listenFindApplicationById)
                 .andRoute(PUT(ApplicationConstants.APPLICATION_PATH), handler::listenEditApplication)
+                .andRoute(PUT(ApplicationConstants.RUTA_SOLICITUD_DECISION), handler::listenDecide) // Nueva ruta para decisiones
                 .andRoute(DELETE(ApplicationConstants.APPLICATION_PATH + "/{id}"), handler::listenDeleteApplicationById);
     }
 }

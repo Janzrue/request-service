@@ -5,6 +5,8 @@ spring:
     name: "request-service"
   devtools:
     add-properties: false
+  main:
+    allow-bean-definition-overriding: true
   h2:
     console:
       enabled: true
@@ -46,24 +48,18 @@ adapter:
   restconsumer:
     timeout: 5000
     url: "http://auth-service:8081"
-resilience4j:
-  circuitbreaker:
-    instances:
-      testGet:
-        registerHealthIndicator: true
-        failureRateThreshold: 50
-        slowCallRateThreshold: 50
-        slowCallDurationThreshold: "2s"
-        permittedNumberOfCallsInHalfOpenState: 3
-        slidingWindowSize: 10
-        minimumNumberOfCalls: 10
-        waitDurationInOpenState: "10s"
-      testPost:
-        registerHealthIndicator: true
-        failureRateThreshold: 50
-        slowCallRateThreshold: 50
-        slowCallDurationThreshold: "2s"
-        permittedNumberOfCallsInHalfOpenState: 3
-        slidingWindowSize: 10
-        minimumNumberOfCalls: 10
-        waitDurationInOpenState: "10s"
+aws:
+  region: ap-southeast-2
+  credentials:
+    access-key: ""
+    secret-key: ""
+  sqs:
+    region: "us-east-1"
+    queueUrl: "http://localhost:4566/000000000000/sample"
+    endpoint: "http://localhost:4566 # For localstack only"
+
+  logging:
+    level:
+      root: INFO
+      co.com.pragma.applications: DEBUG
+

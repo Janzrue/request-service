@@ -133,4 +133,29 @@ public final class ApplicationConstants {
 
     public static final String LOG_LISTING_BY_STATES = "Listing requests with statuses: {}";
     public static final String LOG_APPLICATION_FOR_REVIEW = "Application for review: {}";
+
+    // Ruta singular para decisiones
+    public static final String RUTA_SOLICITUD_DECISION = "/api/v1/applications"; // Nuevo endpoint PUT para aprobar/rechazar
+
+    // Mensajes para flujo de decisión
+    public static final String MSG_DECISION_ALLOWED = "Only APROBADA or RECHAZADA decisions are allowed.";
+    public static final String MSG_DECISION_FORBIDDEN = "You do not have permission to make decisions.";
+    public static final String MSG_DECISION_PROCESS_ERROR = "An error occurred while processing the decision";
+
+    // Logs específicos de flujo de decisión
+    public static final String LOG_DECISION_RECEIVED = "[HANDLER] Request for decision received";
+    public static final String LOG_DECISION_APPLY = "[USECASE] Decision applied idApp={} newStatus={} corr={}";
+    public static final String LOG_DECISION_ERROR = "[USECASE] Error applying decision idApp={} corr={} err={}";
+
+    // Logs para integración con SQS
+    public static final String LOG_SQS_PUBLISHING = "[SQS] Publishing decision idApp={} decision={} corr={}";
+    public static final String LOG_SQS_PUBLISHED = "[SQS] Published decision idApp={} messageId={}";
+    public static final String LOG_SQS_PUBLISH_ERROR = "[SQS] Error publishing decision idApp={} corr={} err={}";
+
+    // ===== Headers HTTP para trazabilidad
+    public static final String HDR_AUTHORIZATION = "Authorization";       // Header estándar para token Bearer
+    public static final String HDR_CORRELATION_ID = "X-Correlation-Id";   // Header para trazabilidad en logs
+
+    // ===== Log para token ausente
+    public static final String LOG_MISSING_BEARER = "No token received or invalid format";
 }

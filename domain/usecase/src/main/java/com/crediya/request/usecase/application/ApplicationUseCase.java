@@ -2,6 +2,8 @@ package com.crediya.request.usecase.application;
 
 import com.crediya.request.model.application.Application;
 import com.crediya.request.model.application.gateways.ApplicationRepository;
+import com.crediya.request.model.applicationdecisionevent.ApplicationDecisionEvent;
+import com.crediya.request.model.applicationdecisionevent.gateways.DecisionPublisher;
 import com.crediya.request.model.constants.ApplicationConstants;
 import com.crediya.request.model.enums.StateCode;
 import com.crediya.request.model.loantype.LoanType;
@@ -28,6 +30,7 @@ public class ApplicationUseCase {
     private final ApplicationRepository applicationRepository;
     private final LoantypeRepository loantypeRepository;
     private final UserRepository userClient;
+    private final DecisionPublisher decisionPublisher;
 
     public Mono<Application> saveApplication(Application application, String token, String emailJwt) {
         log.info(ApplicationConstants.LOG_START_CREATION + application.getUserEmail());
@@ -112,5 +115,59 @@ public class ApplicationUseCase {
 
     public Mono<Void> deleteApplicationById(Long id) {
         return applicationRepository.deleteApplicationById(id);
+    }
+
+    /**
+     * Aplica decisión final (APROBADA/RECHAZADA) y publica evento a SQS.
+     */
+    public Mono<Application> decide(Long applicationId,
+                                    StateCode decision,
+                                    String token,
+                                    String correlationId,
+                                    String observations) {
+
+        // Valida que la decisión sea una de las permitidas.
+        if (!(StateCode.APROBADA.equals(decision) || StateCode.RECHAZADA.equals(decision))) {
+            return Mono.error(new DomainExceptions.ValidationException(
+                    ApplicationConstants.MSG_DECISION_ALLOWED));
+        }
+
+        return applicationRepository.findApplicationById(applicationId)
+                .switchIfEmpty(Mono.error(new DomainExceptions.NotFound(
+                        ApplicationConstants.MSG_APPLICATION_NOT_FOUND)))
+                // Enriquecemos con user y loanType (útil para notificación)
+                .flatMap(app -> Mono.zip(
+                        Mono.just(app),
+                        userClient.findUserById(app.getIdUser(), token),
+                        loantypeRepository.findLoanTypeById(app.getIdLoanType())
+                ))
+                .flatMap(tuple -> {
+                    Application app = tuple.getT1();
+
+                    // Cambiamos el estado en memoria.
+                    app.setIdStatus(decision.getId());
+
+                    // Persistimos y luego publicamos el evento.
+                    return applicationRepository.saveApplication(app)
+                            .flatMap(saved -> {
+                                ApplicationDecisionEvent event = ApplicationDecisionEvent.builder()
+                                        .eventId(java.util.UUID.randomUUID().toString())
+                                        .idApplication(saved.getId())
+                                        .idUser(saved.getIdUser())
+                                        .email(saved.getUserEmail())
+                                        .loanTypeId(saved.getIdLoanType())
+                                        .decision(decision.name())
+                                        .observations(observations)
+                                        .correlationId(correlationId)
+                                        .decidedAt(java.time.Instant.now())
+                                        .build();
+
+                                return decisionPublisher.publish(event).thenReturn(saved);
+                            });
+                })
+                .doOnSuccess(a -> log.info(ApplicationConstants.LOG_DECISION_APPLY +
+                        a.getId()+ decision.name()+ correlationId))
+                .doOnError(e -> log.warning(ApplicationConstants.LOG_DECISION_ERROR+
+                        applicationId+ correlationId+ e.toString()));
     }
 }
