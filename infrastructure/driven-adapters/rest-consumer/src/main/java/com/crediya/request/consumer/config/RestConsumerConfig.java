@@ -21,7 +21,7 @@ public class RestConsumerConfig {
 
     private final int timeout;
 
-    public RestConsumerConfig(@Value("http://localhost:8081") String url,
+    public RestConsumerConfig(@Value("${adapter.restconsumer.url}") String url,
                               @Value("${adapter.restconsumer.timeout}") int timeout) {
         this.url = url;
         this.timeout = timeout;

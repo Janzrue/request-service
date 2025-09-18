@@ -45,7 +45,7 @@ jwt:
 adapter:
   restconsumer:
     timeout: 5000
-    url: "http://localhost:8080"
+    url: "http://auth-service:8081"
 resilience4j:
   circuitbreaker:
     instances:
